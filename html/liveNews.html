@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live News Track</title>
+    <style>
+         :root {
+            --bg: #d9e0c6;
+            --card: #b1dcda;
+            --text: #0b0d0f;
+            --muted: #8960a6;
+            --accent: #d92d20;
+            --border: #f9fafd;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+        
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        .live-tag {
+            color: #c79999;
+            background: var(--accent);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+        
+        .controls {
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button {
+            padding: 6px 12px;
+            border: none;
+            background: var(--accent);
+            color: rgb(81, 14, 56);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        .timestamp {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+        
+        ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .news-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            background: #fafafa;
+            animation: fadeIn 0.4s ease-in-out;
+            position: relative;
+        }
+        
+        .news-item h3 {
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+        
+        .news-item p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        
+        .breaking {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.65rem;
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <div class="header">
+            <h1 class="title">Live News Tracker</h1>
+            <span class="live-tag">LIVE</span>
+        </div>
+        <div class="controls">
+            <button onclick="toggleLive()">Pause</button>
+        </div>
+        <p id="lastUpdated" class="timestamp"></p>
+        <ul id="newsList"></ul>
+    </main>
+
+    <script>
+        const newsArrayList = [{
+            title: "Global Markets Open Higher",
+            source: "Market Desk",
+            time: "09:00 AM"
+        }, {
+            title: "Tech Company Launches New AI Tool",
+            source: "Tech Daily",
+            time: "09:05 AM"
+        }, {
+            title: "City Announces New Metro Expansion",
+            source: "Local News",
+            time: "09:10 AM"
+        }];
+
+        const incomingNews = [{
+            title: "Weather Alert Issued For Coastal Areas",
+            source: "Weather Center",
+            time: "09:15 AM"
+        }, {
+            title: "National Team Wins Final Match",
+            source: "Sports Wire",
+            time: "09:20 AM"
+        }, {
+            title: "Fuel Prices Drop For Third Week",
+            source: "Economy Today",
+            time: "09:25 AM"
+        }, {
+            title: "University Introduces New Robotics Lab",
+            source: "Education Post",
+            time: "09:30 AM"
+        }];
+
+        let bgeffect = {
+
+            0: "linear-gradient(135deg, #f6d365 0%, #fda085 100%)",
+            1: "linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)",
+            2: "linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)",
+            3: "linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)",
+            4: "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)"
+
+        }
+
+        let incomingIndex = 0;
+        let interval;
+        let isRunning = true;
+
+        function renderNews() {
+            const list = document.getElementById("newsList");
+            list.innerHTML = "";
+
+            newsArrayList.forEach((news, index) => {
+                const item = document.createElement("li");
+                item.className = "news-item";
+
+                let breakingTag = index === 0 ? `<span class="breaking">BREAKING</span>` : "";
+
+                item.innerHTML = `
+      ${breakingTag}
+      <h3>${news.title}</h3>
+      <p>${news.source} - ${news.time}</p>
+    `;
+
+                list.appendChild(item);
+            });
+
+            document.getElementById("lastUpdated").textContent =
+                "Last updated: " + new Date().toLocaleTimeString();
+        }
+
+        function addLiveNews() {
+            if (incomingIndex >= incomingNews.length) {
+                incomingIndex = 0;
+            }
+
+            newsArrayList.unshift(incomingNews[incomingIndex]);
+            incomingIndex++;
+
+            if (newsArrayList.length > 7) {
+                newsArrayList.pop();
+            }
+
+            renderNews();
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        function toggleLive() {
+            const btn = document.querySelector("button");
+
+            if (isRunning) {
+                clearInterval(interval);
+                btn.textContent = "Resume";
+            } else {
+                interval = setInterval(addLiveNews, 4000);
+                btn.textContent = "Pause";
+            }
+
+            isRunning = !isRunning;
+        }
+
+        renderNews();
+        interval = setInterval(addLiveNews, 4000);
+
+        
+
+
+
+        tasks.map(obj)=>{
+            console.log(obj.title);
+        }
+
+    </script>
+</body>
+
+</html>
